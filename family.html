@@ -160,6 +160,29 @@ table.rank td.cm { text-align: left; font-size: .88rem; }
   .person { width: 100%; }
 }
 
+/* 김광수 클릭: 깜빡깜빡 글리치 */
+body.glitching { animation: flick .18s steps(2) infinite; }
+body.glitching .page { animation: shake .12s linear infinite; filter: hue-rotate(90deg) contrast(1.4); }
+@keyframes flick {
+  0% { opacity: 1; filter: invert(0); }
+  25% { opacity: .15; filter: invert(1); }
+  50% { opacity: 1; filter: hue-rotate(180deg); }
+  75% { opacity: .3; filter: invert(1) hue-rotate(90deg); }
+  100% { opacity: 1; filter: none; }
+}
+@keyframes shake {
+  0% { transform: translate(0, 0); } 25% { transform: translate(-6px, 3px) skewX(3deg); }
+  50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, -2px) skewX(-3deg); }
+  100% { transform: translate(0, 0); }
+}
+#glitchBox {
+  position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.78); color: #ff2a2a; font-size: 2.2rem; text-align: center; pointer-events: none;
+  animation: blink .22s steps(2) infinite; text-shadow: 3px 0 #0ff, -3px 0 #f0f;
+}
+#glitchBox small { font-size: 1rem; color: #fff; }
+@keyframes blink { 0% { opacity: 1; } 50% { opacity: .1; } 100% { opacity: 1; } }
+
 </style>
 </head>
 <body>
@@ -198,6 +221,8 @@ const CHARACTERS = [
 
   { group: 'other', no: '퇴학', name: '전다은', nick: '실험 실패체',
     traits: ['전우철의 누나', '급식을 04123인분 먹고 퇴학', '닭이 되어야 했는데 판다가 됨', '매일 점심시간(12:00~13:00)에 출몰한다는 괴담'] },
+  { group: 'other', no: '금기', name: '김광수', nick: '미친 물',
+    traits: ['김수욱의 형', '정체불명', '이름 자체가 금기 — 언급되면 기기 오류가 발생할 수 있음'] },
   { group: 'other', no: '꼬꼬빌', name: '연은숙', nick: '청소부 / C.O.C.O. 실행 책임자',
     traits: ['전우철·전다은의 엄마', '청소하면 왜 더 더러워질까?'] },
   { group: 'other', no: '실종', name: '전홍기', nick: '내부고발자',
@@ -245,6 +270,7 @@ const FAMILIES = [
   { title: '김수욱 가족 📚',
     parents: [],
     children: [
+      { name: '김광수', rel: '형', nick: '미친 물', job: '정체불명', trait: '이름 자체가 금기 (누르면 기기 오류!)', unknown: true },
       { name: '옆집 \'여친?\'', rel: '정체불명', nick: '?', job: '꼬꼬빌 감시자일 수도', trait: '실제 존재 or 감시자', unknown: true },
       { name: '김수욱', rel: '본인 (3105)', nick: '국어 선생님(예정)', job: '학생', trait: '아랍인 외모, 국어교사 지망', me: true },
     ] },
@@ -324,7 +350,21 @@ const FAMILIES = [
     } catch (e) {}
   };
   var kinds = ['pop', 'boing', 'spooky', 'cluck'];
+  // ---------- 김광수: 화면 깜빡깜빡 + 기기 오류 ----------
+  window.glitch = function () {
+    if (document.getElementById('glitchBox')) return;
+    var o = document.createElement('div');
+    o.id = 'glitchBox';
+    o.innerHTML = '<div>⚠️ ERROR ⚠️<br>기기 오류 발생<br><small>그 이름은 금기입니다...</small></div>';
+    document.body.appendChild(o);
+    document.body.classList.add('glitching');
+    window.beep('spooky');
+    var n = 0, iv = setInterval(function () { window.beep('spooky'); if (++n >= 3) clearInterval(iv); }, 350);
+    setTimeout(function () { document.body.classList.remove('glitching'); o.remove(); }, 2800);
+  };
+
   window.soundFor = function (name, isAd) {
+    if (name === '김광수') { window.glitch(); return; }
     if (isAd) { window.playAd(); return; }
     var k = 0; for (var i = 0; i < name.length; i++) k += name.charCodeAt(i);
     window.beep(kinds[k % kinds.length]);
